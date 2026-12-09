@@ -21,3 +21,13 @@ test('every arc belongs to one component and every boundary end is counted', () 
   assert.equal(result.paths.reduce((sum, path) => sum + path.ends, 0), 12);
   assert.throws(() => tracePaths(2, [0, 1, 1, 2]), RangeError);
 });
+
+test('all 2×2 orientations preserve the open-chain and arc counts', () => {
+  for (let mask = 0; mask < 16; mask++) {
+    const { arcs, paths } = tracePaths(2, Array.from({ length: 4 }, (_, tile) => mask >> tile & 1));
+    assert.equal(arcs.length, 8);
+    assert.equal(paths.reduce((sum, path) => sum + path.arcs, 0), 8);
+    assert.equal(paths.filter(path => path.ends === 2).length, 4);
+  }
+  assert.throws(() => tracePaths(2, null), RangeError);
+});
